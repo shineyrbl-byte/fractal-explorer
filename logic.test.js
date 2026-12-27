@@ -1,0 +1,6 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import * as L from './logic.js';
+const rng = (s) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+test('known points are inside or outside', () => { for (const [a, b] of [[0, 0], [-1, 0], [0.25, 0], [-0.1, 0.7]]) assert.equal(L.depth('mandel', a, b, 300), 300); for (const [a, b] of [[1, 1], [0.5, 0.5], [-2.1, 0]]) assert.ok(L.depth('mandel', a, b, 300) < 60); });
+test('zooming keeps the point under the finger', () => { let v = L.HOME; const fx = 0.3, fy = -0.2, px = v.x + fx * v.w, py = v.y + fy * v.w * 0.7; for (let i = 0; i < 20; i++) { v = L.zoom(v, fx, fy, 0.5, 0.7); assert.ok(Math.abs(v.x + fx * v.w - px) < 1e-9 && Math.abs(v.y + fy * v.w * 0.7 - py) < 1e-9); } });
+test('every place can be found, is interesting, and is not found from home', () => { assert.deepEqual(L.found(L.HOME), []); L.PLACES.forEach((p, i) => { assert.ok(L.found({ kind: 'mandel', x: p.x, y: p.y, w: p.w }).includes(i)); const s = new Set(); for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) s.add(Math.round(L.depth('mandel', p.x + (a / 10) * p.w, p.y + (b / 10) * p.w, 600))); assert.ok(s.size > 12, p.name + s.size); }); });

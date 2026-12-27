@@ -1,0 +1,8 @@
+// Fractal Explorer: one short sum, repeated, makes a coast without end. Find the hidden places.
+export const KINDS = ['mandel', 'ship', 'tricorn'];
+export function depth(kind, a, b, max) { let x = 0, y = 0, n = 0; for (; n < max; n++) { const X = x * x, Y = y * y; if (X + Y > 256) return n + 1 - Math.log2(Math.log2(X + Y) / 2); let t = 2 * x * y; if (kind === 'ship') t = Math.abs(t); if (kind === 'tricorn') t = -t; y = t + b; x = X - Y + a; } return max; }
+export const HOME = { kind: 'mandel', x: -0.6, y: 0, w: 3.4 };
+export const PLACES = [{ name: 'Seahorse valley', say: 'Between the big body and the round head, on the left.', x: -0.7453, y: 0.1127, w: 0.012 }, { name: 'Elephant valley', say: 'On the right side, where the heart folds in. They walk in a row.', x: 0.2855, y: 0.0115, w: 0.02 }, { name: 'The little brother', say: 'Far left, on the long needle, there is a small copy of everything.', x: -1.7549, y: 0, w: 0.09 }, { name: 'The lightning', say: 'At the top, where the branches look like a storm.', x: -0.1, y: 1.03, w: 0.12 }, { name: 'The spiral', say: 'Above seahorse valley, turn until you are dizzy.', x: -0.7612, y: 0.0848, w: 0.008 }];
+export const found = (v) => v.kind !== 'mandel' ? [] : PLACES.flatMap((p, i) => (v.w < p.w * 3 && Math.hypot(v.x - p.x, Math.abs(v.y) - Math.abs(p.y)) < v.w * 0.42 + p.w * 0.5 ? [i] : []));
+export const zoom = (v, fx, fy, k, ratio) => { const w = Math.max(2e-12, Math.min(6, v.w * k)); return { ...v, w, x: v.x + fx * (v.w - w), y: v.y + fy * (v.w - w) * ratio }; };
+export const most = (w) => Math.min(1500, Math.round(110 + 75 * Math.log2(3.4 / w)));
